@@ -5,7 +5,7 @@ import gleam/erlang/process
 import gleam/option.{None}
 import gleam/otp/actor
 import glisten.{Packet}
-import encode_resp.{encode_basic_string}
+import encode_resp.{encode_basic_string, encode_bulk_string}
 import parse_resp.{parse}
 
 pub fn main() {
@@ -28,15 +28,26 @@ pub fn main() {
   process.sleep_forever()
 }
 
-fn handle_command(command, _args, conn) {
-  case string.lowercase(command) {
-    "ping" -> ping(conn)
-    _ -> Nil
+fn handle_command(command, args, conn) {
+  case string.lowercase(command), args {
+    "echo", [value] -> echo_command(value, conn)
+    "ping", [] -> ping(conn)
+    _, _ -> Nil
   }
+}
+
+fn echo_command(value, conn) {
+  let response_body = encode_bulk_string(value)
+  let assert Ok(_) = send_string(conn, response_body)
+  Nil
 }
 
 fn ping(conn) {
   let response_body = encode_basic_string("PONG")
-  let assert Ok(_) = glisten.send(conn, bytes_builder.from_string(response_body))
+  let assert Ok(_) = send_string(conn, response_body)
   Nil
+}
+
+fn send_string(conn, value) {
+  glisten.send(conn, bytes_builder.from_string(value))
 }
