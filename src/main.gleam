@@ -1,16 +1,15 @@
-import gleam/bytes_builder
-import gleam/string
 import gleam/bit_array
+import gleam/bytes_tree
 import gleam/erlang/process
 import gleam/option.{None}
-import gleam/otp/actor
+import gleam/string
 import glisten.{Packet}
 import encode_resp.{encode_basic_string, encode_bulk_string}
 import parse_resp.{parse}
 
 pub fn main() {
   let assert Ok(_) =
-    glisten.handler(fn(_conn) { #(Nil, None) }, fn(msg, state, conn) {
+    glisten.new(fn(_conn) { #(Nil, None) }, fn(state, msg, conn) {
       let assert Packet(msg) = msg
       let assert Ok(msg) = bit_array.to_string(msg)
       
@@ -21,9 +20,9 @@ pub fn main() {
         parse_resp.List([command, ..args], _buffer) -> handle_command(command, args, conn)
       }
         
-      actor.continue(state)
+      glisten.continue(state)
     })
-    |> glisten.serve(6379)
+    |> glisten.start(6379)
   
   process.sleep_forever()
 }
@@ -49,5 +48,5 @@ fn ping(conn) {
 }
 
 fn send_string(conn, value) {
-  glisten.send(conn, bytes_builder.from_string(value))
+  glisten.send(conn, bytes_tree.from_string(value))
 }
