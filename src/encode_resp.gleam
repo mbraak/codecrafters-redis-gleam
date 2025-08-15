@@ -10,3 +10,7 @@ pub fn encode_bulk_string(value) {
 
   "$" <> length_string <> "\r\n" <> value <> "\r\n"
 }
+
+pub fn encode_null_bulk_string() {
+  "$-1\r\n"
+}
