@@ -8,13 +8,19 @@ import parse_resp.{parse}
 import store
 
 pub fn main() {
-  let store_subject = store.start().data
+  start_server()
+  process.sleep_forever()
+}
+
+pub fn start_server() {
+let store_subject = store.start().data
 
   let assert Ok(_) =
     glisten.new(fn(_conn) { #(Nil, None) }, fn(state, msg, conn) {
       let assert Packet(msg) = msg
       let assert Ok(msg) = bit_array.to_string(msg)
-      
+
+     
       case parse(msg) {
         parse_resp.None -> Nil
         parse_resp.String(_value, _buffer) -> Nil
@@ -26,7 +32,7 @@ pub fn main() {
     })
     |> glisten.start(6379)
 
-  process.sleep_forever()
+  Nil
 }
 
 fn handle_command(command, args, conn, store_subject) {
