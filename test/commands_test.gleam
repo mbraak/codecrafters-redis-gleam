@@ -1,27 +1,32 @@
-import gleam/bit_array
-import mug
-import main.{start_server}
+import test_utils.{connect, receive, send}
 
 pub fn echo_test() {
-  start_server()
-
   let socket = connect()
+
+  send(socket, "*2\r\n$4\r\necho\r\n$3\r\nabc\r\n")
+  assert receive(socket) == "$3\r\nabc\r\n"
+}
+
+pub fn ping_test() {
+  let socket = connect()
+
   send(socket, "*1\r\n$4\r\nPING\r\n")
-    assert receive(socket) == "+PONG\r\n"
+  assert receive(socket) == "+PONG\r\n"
 }
 
-fn connect() {
-  let assert Ok(socket) = mug.new("localhost", port: 6379) |> mug.connect()
-  socket
+pub fn set_and_get_test() {
+  let socket = connect()
+
+  send(socket, "*3\r\n$3\r\nset\r\n$4\r\nkey1\r\n$6\r\nvalue1\r\n")
+  assert receive(socket) == "+OK\r\n"
+
+  send(socket, "*2\r\n$3\r\nget\r\n$4\r\nkey1\r\n")
+  assert receive(socket) == "$6\r\nvalue1\r\n"
 }
 
-fn send(socket, message) {
-  let assert Ok(Nil) = mug.send(socket, bit_array.from_string(message))
-  Nil
-}
+pub fn get_empty_key_test() {
+  let socket = connect()
 
-fn receive(socket) {
-  let assert Ok(packet) = mug.receive(socket, timeout_milliseconds: 100)
-  let assert Ok(message) = bit_array.to_string(packet)
-  message
+  send(socket, "*2\r\n$3\r\nget\r\n$3\r\nxyz\r\n")
+  assert receive(socket) == "$-1\r\n"
 }

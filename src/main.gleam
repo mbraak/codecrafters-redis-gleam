@@ -20,7 +20,6 @@ let store_subject = store.start().data
       let assert Packet(msg) = msg
       let assert Ok(msg) = bit_array.to_string(msg)
 
-     
       case parse(msg) {
         parse_resp.None -> Nil
         parse_resp.String(_value, _buffer) -> Nil
