@@ -6,7 +6,7 @@ import gleam/string
 import glisten.{Packet}
 import commands
 import parse_resp.{parse}
-import store
+import store_process
 
 pub fn main() {
   start_server()
@@ -14,7 +14,7 @@ pub fn main() {
 }
 
 pub fn start_server() {
-let store_subject = store.start().data
+let store_subject = store_process.start().data
 
   let assert Ok(_) =
     glisten.new(fn(_conn) { #(Nil, None) }, fn(state, msg, conn) {
