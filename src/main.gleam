@@ -1,5 +1,6 @@
 import gleam/bit_array
 import gleam/erlang/process
+import gleam/int
 import gleam/option.{None}
 import gleam/string
 import glisten.{Packet}
@@ -40,7 +41,14 @@ fn handle_command(command, args, conn, store_subject) {
     "get", [key] -> commands.get(conn, store_subject, key)
     "ping", [] -> commands.ping(conn)
     "set", [key, value] -> commands.set(conn, store_subject, key, value)
+    "set", [key, value, px, expiry_ms] -> handle_set_with_expiry(conn, store_subject, key, value, px, expiry_ms)
     _, _ -> Nil
   }
 }
 
+fn handle_set_with_expiry(conn, store_subject, key, value, px, expiry_ms_string) {
+  case string.lowercase(px), int.parse(expiry_ms_string)  {
+    "px", Ok(expiry_ms) -> commands.set_with_expiry(conn, store_subject, key, value, expiry_ms)
+    _, _ -> Nil
+  }
+}

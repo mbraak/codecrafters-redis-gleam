@@ -33,6 +33,14 @@ pub fn set(conn, subject, key, value) {
   Nil
 }
 
+pub fn set_with_expiry(conn, subject, key, value, expiry_ms) {
+  store.set_with_expiry(subject, key, value, expiry_ms)
+
+  let response_body = encode.basic_string("OK")
+  let assert Ok(_) = send_string(conn, response_body)
+  Nil
+}
+
 fn send_string(conn, value) {
   glisten.send(conn, bytes_tree.from_string(value))
 }
