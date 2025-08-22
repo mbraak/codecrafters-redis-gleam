@@ -8,16 +8,6 @@ pub type Value {
 
 pub type Store = Dict(String, Value)
 
-@external(erlang, "os", "system_time")
-pub fn system_time(unit: Atom) -> Int
-
-fn get_atom(value) {
-  case atom.get(value) {
-    Ok(atom) -> atom
-    Error(_) -> atom.create(value)
-  }
-}
-
 pub fn new() -> Store {
   dict.new()
 }
@@ -26,8 +16,7 @@ pub fn get(store: Store, key: String) {
   case dict.get(store, key) {
     Ok(StringValue(value)) -> Ok(value)
     Ok(WithExpiration(value, expiry_timestamp)) -> {
-      // TODO: extract function
-      case expiry_timestamp > system_time(get_atom("millisecond")) {
+      case expiry_timestamp > system_time_ms() {
         True -> Ok(value)
         False -> Error(Nil)
       }
@@ -41,7 +30,20 @@ pub fn set(store: Store, key: String, value: String) {
 }
 
 pub fn handle_set_with_expiry(store, key, value, expiry_ms) {
-  // TODO: extract system_time_ms
-  let expiry_timestamp = system_time(get_atom("millisecond")) + expiry_ms
+  let expiry_timestamp = system_time_ms() + expiry_ms
   dict.insert(store, key, WithExpiration(value, expiry_timestamp))
+}
+
+@external(erlang, "os", "system_time")
+fn system_time(unit: Atom) -> Int
+
+fn system_time_ms() {
+  system_time(get_atom("millisecond"))
+}
+
+fn get_atom(value) {
+  case atom.get(value) {
+    Ok(atom) -> atom
+    Error(_) -> atom.create(value)
+  }
 }
